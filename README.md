@@ -11,3 +11,6 @@ go run .
 #Build a binary
 go build .
 ```
+
+## Testing
+Use `insomnia.json` to make http calls to the server and pls keep it updated as endpoints get added / updated
