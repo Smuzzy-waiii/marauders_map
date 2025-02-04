@@ -16,3 +16,20 @@ func BindMiddleware(c *gin.Context, obj interface{}) bool {
 	}
 	return true
 }
+
+func CheckStepNotCompleted(c *gin.Context, lab_num int64, step_num int64, srn string) bool {
+	var last_completed_step int64
+	var success bool
+	if last_completed_step, success = GetUserProgressForLab(c, lab_num, srn); !success {
+		//GetUserProgressForLab sends the http response
+		return false
+	}
+
+	if last_completed_step <= step_num {
+		c.JSON(http.StatusBadRequest, gin.H{
+			"message": "Step already completed",
+		})
+		return false
+	}
+	return true
+}

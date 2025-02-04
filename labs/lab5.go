@@ -19,7 +19,7 @@ type ReqBody struct {
 	NotesAppUrl string `json:"notes_app_url"`
 }
 
-var step_messages map[int]string = map[int]string{
+var step_messages = map[int]string{
 	0: "Hit Enter to Test everything is working",
 	1: "Build the image with SRN as image name",
 }
@@ -61,19 +61,25 @@ func Lab5Init(rg *gin.RouterGroup) {
 	})
 
 	rg.POST("/step/0/check", func(c *gin.Context) {
+		const CURRENT_STEP = 0
+
 		req := ReqBody{}
 		if !utils.BindMiddleware(c, &req) {
 			return
 		}
 
-		if !utils.CreateSubmitAttempt(c, LAB_NUMBER, 0, req.SRN, true, "", "") {
+		if !utils.CheckStepNotCompleted(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
+			return
+		}
+
+		if !utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, true, "", "") {
 			return
 		}
 
 		c.JSON(http.StatusOK, gin.H{
 			"status":    "Success!",
-			"next_step": 1,
-			"message":   step_messages[1],
+			"next_step": CURRENT_STEP + 1,
+			"message":   step_messages[CURRENT_STEP+1],
 		})
 	})
 }
