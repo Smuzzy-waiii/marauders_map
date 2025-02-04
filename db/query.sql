@@ -6,5 +6,5 @@ VALUES
 
 -- name: GetUserProgressForLab :one
 SELECT step from submits
-    WHERE lab = ? AND srn = ?
+    WHERE lab = ? AND srn = ? AND is_correct = 1
 ORDER BY step DESC LIMIT 1;
