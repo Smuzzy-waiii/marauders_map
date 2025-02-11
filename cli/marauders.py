@@ -4,6 +4,7 @@
 # | |  | | |  | | | . ` | |  | | | |    |  __| | |  | || |    | |
 # | |__| | |__| | | |\  | |__| | | |    | |____| |__| || |_   | |
 # |_____/ \____/  |_| \_|\____/  |_|    |______|_____/_____|  |_|
+import json
 import subprocess
 import time
 import re
@@ -34,6 +35,7 @@ except ValueError:
 tunnels_resp = requests.get(f"{BASE_URL}/lab/{LAB_NUM}/tunnels")
 if tunnels_resp.status_code != 200:
     print("Something went wrong getting the lab. Are you sure you have entered a valid lab number?")
+    print(f"Status Code: {tunnels_resp.status_code}, Response Body: {str(tunnels_resp.content)}")
     sys.exit()
 tunnels = tunnels_resp.json()
 
@@ -83,4 +85,37 @@ def start_all_tunnels(tunnels):
     return processes, urls
 
 processes, urls = start_all_tunnels(tunnels)
+post_body = dict({"srn": SRN}, **urls)
+# print(post_body)
+
+start_resp = requests.post(f"{BASE_URL}/lab/{LAB_NUM}/start", data=json.dumps(post_body), headers={"Content-Type": "application/json"})
+if start_resp.status_code != 200:
+    print("Something went wrong getting /start. Please contact a TA!")
+    print(f"Status Code: {start_resp.status_code}, Response Body: {str(start_resp.content)}")
+    graceful_shutdown(processes)
+    sys.exit()
+
+start_resp_json = start_resp.json()
+message = start_resp_json["message"]
+next_step = start_resp_json["next_step"]
+
+while next_step!=-1:
+    print(f"\nStep {next_step}> {message}. Hit ENTER when you are done.")
+    input()
+
+    next_step_resp = requests.post(f"{BASE_URL}/lab/{LAB_NUM}/step/{next_step}/check", data=json.dumps(post_body), headers={"Content-Type": "application/json"})
+    if next_step_resp.status_code != 200:
+        print(f"Something went wrong checking step {next_step}. Please contact a TA!")
+        print(f"Status Code: {next_step_resp.status_code}, Response Body: {str(next_step_resp.content)}")
+        graceful_shutdown(processes)
+        sys.exit()
+
+    next_step_resp_json = next_step_resp.json()
+    message = next_step_resp_json["message"]
+    next_step = next_step_resp_json["next_step"]
+
+print("Lab is Complete, Thank you!")
 graceful_shutdown(processes)
+print("Bye!")
+
+
