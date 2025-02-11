@@ -6,7 +6,7 @@ import (
 )
 
 func BindMiddleware(c *gin.Context, obj interface{}) bool {
-	err := c.Bind(obj)
+	err := c.BindJSON(obj)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"error":   err.Error(),
@@ -25,7 +25,7 @@ func CheckStepNotCompleted(c *gin.Context, lab_num int64, step_num int64, srn st
 		return false
 	}
 
-	if last_completed_step <= step_num {
+	if last_completed_step >= step_num {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"message": "Step already completed",
 		})

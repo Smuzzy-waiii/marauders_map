@@ -25,7 +25,7 @@ func main() {
 
 	// Lab 5 - Intro to Docker
 	lab5_rg := r.Group("/lab/5")
-	labs.Lab5Init(lab5_rg)
+	labs.Lab6Init(lab5_rg)
 
 	r.Run()
 }
