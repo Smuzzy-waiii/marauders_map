@@ -25,7 +25,7 @@ var step_messages = map[int]string{
 }
 
 func Lab5Init(rg *gin.RouterGroup) {
-	rg.GET("/ngrok-urls", func(c *gin.Context) {
+	rg.GET("/tunnels", func(c *gin.Context) {
 		c.JSON(200, gin.H{
 			"docker_url": gin.H{
 				"port":     2375,

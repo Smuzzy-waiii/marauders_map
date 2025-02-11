@@ -31,11 +31,11 @@ except ValueError:
     print("Error: Lab Number must be an Integer")
     sys.exit()
 
-ngrok_resp = requests.get(f"{BASE_URL}/lab/{LAB_NUM}/ngrok-urls")
-if ngrok_resp.status_code != 200:
+tunnels_resp = requests.get(f"{BASE_URL}/lab/{LAB_NUM}/tunnels")
+if tunnels_resp.status_code != 200:
     print("Something went wrong getting the lab. Are you sure you have entered a valid lab number?")
     sys.exit()
-ngrok_tunnels = ngrok_resp.json()
+tunnels = tunnels_resp.json()
 
 # Function to handle graceful shutdown
 def graceful_shutdown(processes):
@@ -47,15 +47,15 @@ def graceful_shutdown(processes):
     print("Tunnels stopped. Exiting program.")
     exit(0)
 
-def start_ngrok_tunnel(service_name, protocol, port):
+def start_tunnel(service_name, protocol, port):
     command = ['bore', 'local', str(port), "--to", "172.236.173.224"]
 
     print(f"Starting bore tunnel for {service_name} on port {port}")
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     output_dirty = process.stdout.readline()
-    print(output_dirty)
+    # print(output_dirty)
     output = re.sub(r'\x1b\[[0-9;]*m', '', output_dirty)
-    print(output)
+    # print(output)
 
     # Extract port number using regex
     match = re.search(r"remote_port=(\d+)", output)
@@ -72,7 +72,7 @@ def start_all_tunnels(tunnels):
     urls = {}
 
     for service_name, details in tunnels.items():
-        process, port = start_ngrok_tunnel(service_name, details['protocol'], details['port'])
+        process, port = start_tunnel(service_name, details['protocol'], details['port'])
         if port!=None:
             processes.append(process)
             urls[service_name] = f"172.236.173.224:{port}"
@@ -82,5 +82,5 @@ def start_all_tunnels(tunnels):
 
     return processes, urls
 
-print(start_all_tunnels(ngrok_tunnels))
-graceful_shutdown(ngrok_tunnels)
+processes, urls = start_all_tunnels(tunnels)
+graceful_shutdown(processes)
