@@ -2,7 +2,7 @@ services:
   marauders-map:
     build:
       dockerfile: ./Dockerfile
-    image: hunt-backend:alpha
+    image: marauders_map:latest
     ports:
       - 8080:8080
     volumes:
