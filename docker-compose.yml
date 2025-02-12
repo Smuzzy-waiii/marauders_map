@@ -1,0 +1,9 @@
+services:
+  marauders-map:
+    build:
+      dockerfile: ./Dockerfile
+    image: hunt-backend:alpha
+    ports:
+      - 8080:8080
+    volumes:
+      - ./db.db:/marauders_map/db.db
