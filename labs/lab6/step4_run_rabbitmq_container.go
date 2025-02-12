@@ -32,7 +32,7 @@ func CheckStep4_RunRabbitMQContainer(c *gin.Context) {
 	}
 	defer cli.Close()
 
-	containers, err := cli.ContainerList(ctx, containertypes.ListOptions{})
+	containers, err := cli.ContainerList(ctx, containertypes.ListOptions{All: true})
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Error Getting Container List",
@@ -45,6 +45,7 @@ func CheckStep4_RunRabbitMQContainer(c *gin.Context) {
 	expectedImageName := "my-rabbitmq"
 	containerExists := false
 	containerHasRightImage := false
+	containerRunning := false
 	for _, container := range containers {
 		for _, name := range container.Names {
 			if strings.ToLower(name) == "/"+expectedContainerName {
@@ -52,7 +53,9 @@ func CheckStep4_RunRabbitMQContainer(c *gin.Context) {
 				if container.Image == expectedImageName {
 					containerHasRightImage = true
 				}
-				fmt.Println(container.State)
+				if container.State == "running" {
+					containerRunning = true
+				}
 			}
 		}
 	}
@@ -69,6 +72,16 @@ func CheckStep4_RunRabbitMQContainer(c *gin.Context) {
 
 	if !containerHasRightImage {
 		err_message := fmt.Sprintf("Container with name %s found, but it doesnt seem to be of image %s:latest", expectedContainerName, expectedImageName)
+		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
+		c.JSON(http.StatusOK, gin.H{
+			"status":  "CHECKFAILED",
+			"message": err_message,
+		})
+		return
+	}
+
+	if !containerRunning {
+		err_message := "Container Created but not running. Can you check logs to see if it has crashed?"
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
 		c.JSON(http.StatusOK, gin.H{
 			"status":  "CHECKFAILED",

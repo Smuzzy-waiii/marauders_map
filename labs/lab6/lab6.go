@@ -5,14 +5,9 @@ Lab 6 - Running Microservices using Docker
 package lab6
 
 import (
-	"context"
-	"fmt"
-	containertypes "github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/client"
 	"github.com/gin-gonic/gin"
 	"marauders_map/utils"
 	"net/http"
-	"strings"
 )
 
 const LAB_NUMBER = 6
@@ -20,8 +15,7 @@ const LAB_NUMBER = 6
 type ReqBody struct {
 	SRN         string `json:"srn" binding:"required"`
 	DockerUrl   string `json:"docker_url" binding:"required"`
-	DBUrl       string `json:"db_url" binding:"required"`
-	NotesAppUrl string `json:"notes_app_url" binding:"required"`
+	RabbitMQUrl string `json:"rabbitmq_url" binding:"required"`
 }
 
 var step_messages = map[int]string{
@@ -51,12 +45,8 @@ func GetTunnels(c *gin.Context) {
 			"port":     2375,
 			"protocol": "http",
 		},
-		"db_url": gin.H{
-			"port":     3306,
-			"protocol": "tcp",
-		},
-		"notes_app_url": gin.H{
-			"port":     8080,
+		"rabbitmq_url": gin.H{
+			"port":     15672,
 			"protocol": "http",
 		},
 	})

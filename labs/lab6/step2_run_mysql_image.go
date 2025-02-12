@@ -32,7 +32,7 @@ func CheckStep2_RunMySQLImage(c *gin.Context) {
 	}
 	defer cli.Close()
 
-	containers, err := cli.ContainerList(ctx, containertypes.ListOptions{})
+	containers, err := cli.ContainerList(ctx, containertypes.ListOptions{All: true})
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"message": "Error Getting Container List",
@@ -44,12 +44,16 @@ func CheckStep2_RunMySQLImage(c *gin.Context) {
 	lowerCaseSRN := strings.ToLower(req.SRN)
 	containerWithSRNNameExists := false
 	containerWithSRNNameHasSRNImage := false
+	containerRunning := false
 	for _, container := range containers {
 		for _, name := range container.Names {
 			if strings.ToLower(name) == "/"+lowerCaseSRN {
 				containerWithSRNNameExists = true
 				if container.Image == lowerCaseSRN {
 					containerWithSRNNameHasSRNImage = true
+				}
+				if container.State == "running" {
+					containerRunning = true
 				}
 			}
 		}
@@ -67,6 +71,16 @@ func CheckStep2_RunMySQLImage(c *gin.Context) {
 
 	if !containerWithSRNNameHasSRNImage {
 		err_message := fmt.Sprintf("Container with name %s found, but it doesnt seem to be of image %s:latest", req.SRN, lowerCaseSRN)
+		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
+		c.JSON(http.StatusOK, gin.H{
+			"status":  "CHECKFAILED",
+			"message": err_message,
+		})
+		return
+	}
+
+	if !containerRunning {
+		err_message := "Container Created but not running. Can you check logs to see if it has crashed?"
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
 		c.JSON(http.StatusOK, gin.H{
 			"status":  "CHECKFAILED",
