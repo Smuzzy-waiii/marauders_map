@@ -12,6 +12,7 @@ import requests
 import sys
 
 BASE_URL = "http://localhost:8080"
+BORE_BASE_URL = "bore.smuz.me"
 
 print("Welcome to Marauders!\n")
 
@@ -23,7 +24,7 @@ print("Please remember to do this as in the worst case if you forget you might h
 
 print("===This is a new tool and we are testing it out. If you find any issues, please contact your nearest TA!===\n")
 
-SRN = str(input("Please Input your SRN: "))
+SRN = str(input("Please Input your SRN: ")).strip().lower()
 LAB_NUM_STR = input("Please Enter Lab Number: ")
 
 try:
@@ -51,7 +52,7 @@ def graceful_shutdown(processes):
     exit(0)
 
 def start_tunnel(service_name, protocol, port):
-    command = ['bore', 'local', str(port), "--to", "172.236.173.224"]
+    command = ['bore', 'local', str(port), "--to", BORE_BASE_URL]
 
     print(f"Starting bore tunnel for {service_name} on port {port}")
     process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
@@ -78,7 +79,7 @@ def start_all_tunnels(tunnels):
         process, port = start_tunnel(service_name, details['protocol'], details['port'])
         if port!=None:
             processes.append(process)
-            urls[service_name] = f"{details['protocol']}://172.236.173.224:{port}"
+            urls[service_name] = f"{details['protocol']}://{BORE_BASE_URL}:{port}"
         else:
             graceful_shutdown(processes)
             sys.exit()

@@ -23,9 +23,9 @@ func main() {
 		})
 	})
 
-	// Lab 5 - Intro to Docker
-	lab5_rg := r.Group("/lab/5")
-	lab6.Lab6Init(lab5_rg)
+	// Lab 6 - Running Microservices using Docker
+	lab6_rg := r.Group("/lab/6")
+	lab6.Lab6Init(lab6_rg)
 
 	r.Run()
 }
