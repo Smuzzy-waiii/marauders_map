@@ -28,6 +28,7 @@ LAB_NUM_STR = input("Please Enter Lab Number: ")
 
 try:
     LAB_NUM = int(LAB_NUM_STR)
+    print()
 except ValueError:
     print("Error: Lab Number must be an Integer")
     sys.exit()
@@ -77,16 +78,23 @@ def start_all_tunnels(tunnels):
         process, port = start_tunnel(service_name, details['protocol'], details['port'])
         if port!=None:
             processes.append(process)
-            urls[service_name] = f"172.236.173.224:{port}"
+            urls[service_name] = f"{details['protocol']}://172.236.173.224:{port}"
         else:
             graceful_shutdown(processes)
             sys.exit()
 
     return processes, urls
 
+if sys.platform == "darwin":
+    print("[MACOS] Using socat to forward tcp://localhost:2375 -> /var/run/docker.sock")
+    subprocess.Popen(["socat", "TCP-LISTEN:2375,reuseaddr,fork", "UNIX-CONNECT:/var/run/docker.sock"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,)
+
+
 processes, urls = start_all_tunnels(tunnels)
 post_body = dict({"srn": SRN}, **urls)
 # print(post_body)
+
+print()
 
 start_resp = requests.post(f"{BASE_URL}/lab/{LAB_NUM}/start", data=json.dumps(post_body), headers={"Content-Type": "application/json"})
 if start_resp.status_code != 200:
@@ -100,9 +108,9 @@ message = start_resp_json["message"]
 next_step = start_resp_json["next_step"]
 
 while next_step!=-1:
-    print(f"\nStep {next_step}> {message}. Hit ENTER when you are done.")
-    input()
+    input(f"Step {next_step}> {message}. Hit ENTER when you are done.")
 
+    print("Checking... ", end="", flush=True)
     next_step_resp = requests.post(f"{BASE_URL}/lab/{LAB_NUM}/step/{next_step}/check", data=json.dumps(post_body), headers={"Content-Type": "application/json"})
     if next_step_resp.status_code != 200:
         print(f"Something went wrong checking step {next_step}. Please contact a TA!")
@@ -111,8 +119,18 @@ while next_step!=-1:
         sys.exit()
 
     next_step_resp_json = next_step_resp.json()
-    message = next_step_resp_json["message"]
-    next_step = next_step_resp_json["next_step"]
+    status = next_step_resp_json["status"]
+    if status == "CHECKFAILED":
+        err_message = next_step_resp_json["message"]
+        print(f"Check Failed: {err_message}")
+    elif status == "Success!":
+        print("Check Successful! Step is complete")
+        message = next_step_resp_json["message"]
+        next_step = next_step_resp_json["next_step"]
+    else:
+        print(f"Something went wrong parsing check response for Step {next_step}. Please contact a TA!")
+        sys.exit()
+    print()
 
 print("Lab is Complete, Thank you!")
 graceful_shutdown(processes)
