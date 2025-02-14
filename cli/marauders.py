@@ -11,7 +11,7 @@ import re
 import requests
 import sys
 
-BASE_URL = "http://localhost:8080"
+BASE_URL = "http://maraudersmap.smuz.me:8080"
 BORE_BASE_URL = "bore.smuz.me"
 
 print("Welcome to Marauders!\n")
@@ -86,10 +86,9 @@ def start_all_tunnels(tunnels):
 
     return processes, urls
 
-if sys.platform == "darwin":
-    print("[MACOS] Using socat to forward tcp://localhost:2375 -> /var/run/docker.sock")
+if sys.platform in ["darwin", "linux"]:
+    print("[*nix] Using socat to forward tcp://localhost:2375 -> /var/run/docker.sock")
     subprocess.Popen(["socat", "TCP-LISTEN:2375,reuseaddr,fork", "UNIX-CONNECT:/var/run/docker.sock"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,)
-
 
 processes, urls = start_all_tunnels(tunnels)
 post_body = dict({"srn": SRN}, **urls)
