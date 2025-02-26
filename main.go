@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/gin-gonic/gin"
 	"marauders_map/labs/lab6"
+	"marauders_map/labs/lab7"
 	"marauders_map/utils"
 )
 
@@ -26,6 +27,10 @@ func main() {
 	// Lab 6 - Running Microservices using Docker
 	lab6_rg := r.Group("/lab/6")
 	lab6.Lab6Init(lab6_rg)
+
+	// Lab 7 - Running K3s at home
+	lab7_rg := r.Group("/lab/7")
+	lab7.Lab7Init(lab7_rg)
 
 	r.Run()
 }
