@@ -6,7 +6,7 @@ import (
 	"net/http"
 )
 
-const LAB_NUMBER = 6
+const LAB_NUMBER = 7
 
 type ReqBody struct {
 	SRN     string `json:"srn" binding:"required"`
@@ -20,7 +20,7 @@ var step_messages = map[int]string{
 	3: "Delete the pod just created",
 }
 
-const FINAL_STEP_NUMBER = 4
+const FINAL_STEP_NUMBER = 3
 
 func Lab7Init(rg *gin.RouterGroup) {
 	rg.GET("/tunnels", GetTunnels)
