@@ -11,6 +11,8 @@ import re
 import requests
 import sys
 
+
+# BASE_URL = "http://localhost:8080"
 BASE_URL = "http://maraudersmap.smuz.me:8080"
 BORE_BASE_URL = "bore.smuz.me"
 
@@ -86,11 +88,25 @@ def start_all_tunnels(tunnels):
 
     return processes, urls
 
-if sys.platform in ["darwin", "linux"]:
-    print("[*nix] Using socat to forward tcp://localhost:2375 -> /var/run/docker.sock")
-    subprocess.Popen(["socat", "TCP-LISTEN:2375,reuseaddr,fork", "UNIX-CONNECT:/var/run/docker.sock"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,)
+meta_processes = []
+
+if LAB_NUM ==6:
+    #Expose docker sock over TCP
+    if sys.platform in ["darwin", "linux"]:
+        print("[*nix] Using socat to forward tcp://localhost:2375 -> /var/run/docker.sock")
+        socat_process = subprocess.Popen(["socat", "TCP-LISTEN:2375,reuseaddr,fork", "UNIX-CONNECT:/var/run/docker.sock"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,)
+        meta_processes.append(socat_process)
+
+if LAB_NUM ==7:
+    #Expose k8s API
+    k8s_api_port = "23112"
+    command = ["kubectl", "proxy", "--address", "0.0.0.0", "--port", k8s_api_port, "--accept-hosts", ".*"]
+    proxy_process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,)
+    meta_processes.append(proxy_process)
 
 processes, urls = start_all_tunnels(tunnels)
+processes.extend(meta_processes)
+
 post_body = dict({"srn": SRN}, **urls)
 # print(post_body)
 
