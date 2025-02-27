@@ -1,9 +1,10 @@
 package lab7
 
 import (
-	"github.com/gin-gonic/gin"
 	"marauders_map/utils"
 	"net/http"
+
+	"github.com/gin-gonic/gin"
 )
 
 const LAB_NUMBER = 7
@@ -19,18 +20,25 @@ var step_messages = map[int]string{
 	1: "Create the namespace called <SRN>",
 	2: "Create a pod named nginx-pod-<SRN> in the namespace <SRN>",
 	3: "Delete the pod just created",
+	4: "Create a deployment named <SRN> in the namespace <SRN>",
+	5: "Check for 3 Replicas of the pod named <SRN>",
+	6: "Check the revision number of the deployment named <SRN>",
 }
 
-const FINAL_STEP_NUMBER = 3
+const FINAL_STEP_NUMBER = 6
 
 func Lab7Init(rg *gin.RouterGroup) {
 	rg.GET("/tunnels", GetTunnels)
 	rg.POST("/start", Start)
-
+	println("Lab 7 Initiated\n")
 	rg.POST("/step/0/check", CheckStep0_TestStep)
 	rg.POST("/step/1/check", CheckStep1_createNamespace)
 	rg.POST("/step/2/check", CheckStep2_createPodInNamespace)
 	rg.POST("/step/3/check", CheckStep3_deletePodInNamespace)
+	rg.POST("/step/4/check", CheckStep4_CreateDeployments)
+	rg.POST("/step/5/check", CheckStep5_CheckReplicas)
+	rg.POST("step/6/check", CheckStep6_checkRevisionNum)
+
 }
 
 func GetTunnels(c *gin.Context) {
