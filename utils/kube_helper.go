@@ -2,6 +2,7 @@ package utils
 
 import (
 	"github.com/gin-gonic/gin"
+	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/rest"
@@ -28,6 +29,10 @@ func DoesNamespaceExist(c *gin.Context, namespace string, kubeApiPath string) (b
 	}
 	pns, err := conn.CoreV1().Namespaces().Get(c, namespace, metav1.GetOptions{})
 	if err != nil {
+		err_, ok := err.(*errors.StatusError)
+		if ok && err_.ErrStatus.Reason == "NotFound" {
+			return false, nil
+		}
 		return false, err
 	}
 	if pns != nil {
