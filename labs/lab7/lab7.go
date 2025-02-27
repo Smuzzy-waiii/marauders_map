@@ -9,8 +9,9 @@ import (
 const LAB_NUMBER = 7
 
 type ReqBody struct {
-	SRN     string `json:"srn" binding:"required"`
-	KubeUrl string `json:"kube_url" binding:"required"`
+	SRN      string `json:"srn" binding:"required"`
+	KubeUrl  string `json:"kube_url" binding:"required"`
+	NginxUrl string `json:"nginx_url" binding:"required"`
 }
 
 var step_messages = map[int]string{
@@ -34,12 +35,12 @@ func Lab7Init(rg *gin.RouterGroup) {
 
 func GetTunnels(c *gin.Context) {
 	c.JSON(200, gin.H{
-		"docker_url": gin.H{
-			"port":     2375,
+		"kube_url": gin.H{
+			"port":     23112,
 			"protocol": "http",
 		},
-		"rabbitmq_url": gin.H{
-			"port":     15672,
+		"nginx_url": gin.H{
+			"port":     8080,
 			"protocol": "http",
 		},
 	})
