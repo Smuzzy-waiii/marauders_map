@@ -164,7 +164,6 @@ func CheckRevisionNum(c *gin.Context, client *kubernetes.Clientset, ns string, p
 	if err != nil {
 		return false, err
 	}
-	fmt.Print(replicaSets)
 	for _, rs := range replicaSets.Items {
 		// Check if the ReplicaSet name contains our podname prefix
 		if strings.Contains(rs.Name, podname) {
