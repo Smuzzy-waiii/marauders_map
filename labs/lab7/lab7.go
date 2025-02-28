@@ -27,9 +27,11 @@ var step_messages = map[int]string{
 	8:  "Delete Deployment <SRN>",
 	9:  "Created Deployment from YAML file named nginx-deployment-<SRN>",
 	10: "Delete a pod in the <SRN> Deployment",
+	11: "Created Service from YAML file named nginx-service-<SRN>",
+	12: "Port Forward the service you just created to localhost:8080 Make sure kubectl port-forward command is running when you check this step",
 }
 
-const FINAL_STEP_NUMBER = 10
+const FINAL_STEP_NUMBER = 12
 
 func Lab7Init(rg *gin.RouterGroup) {
 	rg.GET("/tunnels", GetTunnels)
@@ -46,6 +48,8 @@ func Lab7Init(rg *gin.RouterGroup) {
 	rg.POST("/step/8/check", CheckStep8_checkDeleteDeployment)
 	rg.POST("/step/9/check", CheckStep9_createDeploymentFromYAML)
 	rg.POST("/step/10/check", CheckStep10_checkDeletePod)
+	rg.POST("/step/11/check", CheckStep11_checkService)
+	rg.POST("/step/12/check", CheckStep12_checkServicePortForward)
 }
 
 func GetTunnels(c *gin.Context) {

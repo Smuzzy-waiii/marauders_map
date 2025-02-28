@@ -102,15 +102,10 @@ func CheckStep10_checkDeletePod(c *gin.Context) {
 	if !utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, true, "", "") {
 		return
 	}
-	// c.JSON(http.StatusOK, gin.H{
-	// 	"status":    "Success!",
-	// 	"next_step": CURRENT_STEP + 1,
-	// 	"message":   step_messages[CURRENT_STEP+1],
-	// })
 	c.JSON(http.StatusOK, gin.H{
 		"status":    "Success!",
-		"next_step": -1,
-		"message":   "Lab Finished!",
+		"next_step": CURRENT_STEP + 1,
+		"message":   step_messages[CURRENT_STEP+1],
 	})
 	return
 }
