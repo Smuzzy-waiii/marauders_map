@@ -71,6 +71,20 @@ func DoesDeploymentExistInNamespace(c *gin.Context, client *kubernetes.Clientset
 	return false, nil
 }
 
+func DoesServiceExistInNamespace(c *gin.Context, client *kubernetes.Clientset, ns string, serviceName string) (bool, error) {
+	service, err := GetServiceInNamespace(c, client, ns, serviceName)
+	if err != nil {
+		if strings.Contains(err.Error(), "not found") {
+			return false, nil
+		}
+		return false, err
+	}
+	if service != nil {
+		return true, nil
+	}
+	return false, nil
+}
+
 func GetDeploymentInNamespace(c *gin.Context, client *kubernetes.Clientset, ns string, deploymentName string) (*v1.Deployment, error) {
 	deployment, err := client.AppsV1().Deployments(ns).Get(c, deploymentName, metav1.GetOptions{})
 	if err != nil {
