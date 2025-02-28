@@ -93,7 +93,7 @@ func CheckStep7_checkUndoDeploymentDone(c *gin.Context) {
 	}
 
 	if oldPods != 0 {
-		msg := fmt.Sprintf("There are still some old pods with nginx as the image", deploymentName)
+		msg := fmt.Sprintf("There are still some old pods with nginx as the image")
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, msg, "")
 		c.JSON(http.StatusOK, gin.H{
 			"status":  "CHECKFAILED",
