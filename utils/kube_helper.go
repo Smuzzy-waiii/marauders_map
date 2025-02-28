@@ -2,6 +2,9 @@ package utils
 
 import (
 	"fmt"
+	v1 "k8s.io/api/apps/v1"
+	corev1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/labels"
 	"strconv"
 	"strings"
 
@@ -16,7 +19,7 @@ func KubeNameSpacefromSRN(srn string) string {
 	return srn
 }
 
-func newKubeConn(kubeApiPath string) (*kubernetes.Clientset, error) {
+func NewKubeConn(kubeApiPath string) (*kubernetes.Clientset, error) {
 	config := &rest.Config{
 		Host:            kubeApiPath,
 		TLSClientConfig: rest.TLSClientConfig{Insecure: true}, // Uncomment if using HTTP
@@ -25,12 +28,8 @@ func newKubeConn(kubeApiPath string) (*kubernetes.Clientset, error) {
 	return client, err
 }
 
-func DoesNamespaceExist(c *gin.Context, namespace string, kubeApiPath string) (bool, error) {
-	conn, err := newKubeConn(kubeApiPath)
-	if err != nil {
-		return false, err
-	}
-	pns, err := conn.CoreV1().Namespaces().Get(c, namespace, metav1.GetOptions{})
+func DoesNamespaceExist(c *gin.Context, client *kubernetes.Clientset, namespace string) (bool, error) {
+	pns, err := client.CoreV1().Namespaces().Get(c, namespace, metav1.GetOptions{})
 	if err != nil {
 		err_, ok := err.(*errors.StatusError)
 		if ok && err_.ErrStatus.Reason == "NotFound" {
@@ -44,12 +43,8 @@ func DoesNamespaceExist(c *gin.Context, namespace string, kubeApiPath string) (b
 	return false, nil
 }
 
-func DoesPodExistInNamespace(c *gin.Context, ns string, podname string, kubeApiPath string) (bool, error) {
-	conn, err := newKubeConn(kubeApiPath)
-	if err != nil {
-		return false, err
-	}
-	pod, err := conn.CoreV1().Pods(ns).Get(c, podname, metav1.GetOptions{})
+func DoesPodExistInNamespace(c *gin.Context, client *kubernetes.Clientset, ns string, podname string) (bool, error) {
+	pod, err := client.CoreV1().Pods(ns).Get(c, podname, metav1.GetOptions{})
 	if err != nil {
 		if strings.Contains(err.Error(), "not found") {
 			return false, nil
@@ -62,12 +57,8 @@ func DoesPodExistInNamespace(c *gin.Context, ns string, podname string, kubeApiP
 	return false, nil
 }
 
-func DoesDeploymentExistInNamespace(c *gin.Context, ns string, deploymentName string, kubeApiPath string) (bool, error) {
-	conn, err := newKubeConn(kubeApiPath)
-	if err != nil {
-		return false, err
-	}
-	deployment, err := conn.AppsV1().Deployments(ns).Get(c, deploymentName, metav1.GetOptions{})
+func DoesDeploymentExistInNamespace(c *gin.Context, client *kubernetes.Clientset, ns string, deploymentName string) (bool, error) {
+	deployment, err := client.AppsV1().Deployments(ns).Get(c, deploymentName, metav1.GetOptions{})
 	if err != nil {
 		if strings.Contains(err.Error(), "not found") {
 			return false, nil
@@ -80,12 +71,56 @@ func DoesDeploymentExistInNamespace(c *gin.Context, ns string, deploymentName st
 	return false, nil
 }
 
-func DoReplicasExist(c *gin.Context, ns string, podname string, kubeApiPath string) (bool, error) {
-	conn, err := newKubeConn(kubeApiPath)
+func GetDeploymentInNamespace(c *gin.Context, client *kubernetes.Clientset, ns string, deploymentName string) (*v1.Deployment, error) {
+	deployment, err := client.AppsV1().Deployments(ns).Get(c, deploymentName, metav1.GetOptions{})
 	if err != nil {
-		return false, err
+		return nil, err
 	}
-	replicaSets, err := conn.AppsV1().ReplicaSets(ns).List(c, metav1.ListOptions{})
+	return deployment, nil
+}
+
+func GetPodsFromDeployment(c *gin.Context, client *kubernetes.Clientset, deployment *v1.Deployment) (*corev1.PodList, error) {
+	ns := deployment.GetNamespace()
+	labelSelector := labels.Set(deployment.Spec.Selector.MatchLabels).AsSelector().String()
+
+	// Get the list of pods that match the deployment selector
+	pods, err := client.CoreV1().Pods(ns).List(c, metav1.ListOptions{
+		LabelSelector: labelSelector,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return pods, nil
+}
+
+func GetReplicaSetsForDeployment(c *gin.Context, client *kubernetes.Clientset, deployment *v1.Deployment) ([]v1.ReplicaSet, error) {
+	namespace := deployment.Namespace
+	labelSelector := labels.Set(deployment.Spec.Selector.MatchLabels).AsSelector().String()
+
+	// Get the list of ReplicaSets that match the deployment selector
+	replicaSets, err := client.AppsV1().ReplicaSets(namespace).List(c, metav1.ListOptions{
+		LabelSelector: labelSelector,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	// Filter ReplicaSets that are owned by this Deployment
+	var ownedReplicaSets []v1.ReplicaSet
+	for _, rs := range replicaSets.Items {
+		for _, ownerRef := range rs.OwnerReferences {
+			if ownerRef.Kind == "Deployment" && ownerRef.Name == deployment.Name {
+				ownedReplicaSets = append(ownedReplicaSets, rs)
+			}
+		}
+	}
+
+	return ownedReplicaSets, nil
+}
+
+func DoReplicasExist(c *gin.Context, client *kubernetes.Clientset, ns string, podname string) (bool, error) {
+	replicaSets, err := client.AppsV1().ReplicaSets(ns).List(c, metav1.ListOptions{})
 	if err != nil {
 		return false, err
 	}
@@ -102,12 +137,8 @@ func DoReplicasExist(c *gin.Context, ns string, podname string, kubeApiPath stri
 	return false, nil
 }
 
-func CheckRevisionNum(c *gin.Context, ns string, podname string, kubeApiPath string) (bool, error) {
-	conn, err := newKubeConn(kubeApiPath)
-	if err != nil {
-		return false, err
-	}
-	replicaSets, err := conn.AppsV1().ReplicaSets(ns).List(c, metav1.ListOptions{})
+func CheckRevisionNum(c *gin.Context, client *kubernetes.Clientset, ns string, podname string) (bool, error) {
+	replicaSets, err := client.AppsV1().ReplicaSets(ns).List(c, metav1.ListOptions{})
 	if err != nil {
 		return false, err
 	}

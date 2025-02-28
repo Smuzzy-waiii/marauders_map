@@ -134,6 +134,13 @@ while next_step!=-1:
         graceful_shutdown(processes)
         sys.exit()
 
+    # try:
+    #     next_step_resp_json = next_step_resp.json()
+    # except json.decoder.JSONDecodeError:
+    #     print("JSON Decode Error. Content:", next_step_resp.content)
+    #     graceful_shutdown(processes)
+    #     sys.exit()
+
     next_step_resp_json = next_step_resp.json()
     status = next_step_resp_json["status"]
     if status == "CHECKFAILED":
