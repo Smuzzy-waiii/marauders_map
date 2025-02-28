@@ -3,6 +3,7 @@ package lab7
 import (
 	"fmt"
 	"github.com/gin-gonic/gin"
+	"k8s.io/client-go/kubernetes"
 	"marauders_map/utils"
 	"net/http"
 )
@@ -19,9 +20,20 @@ func CheckStep2_createPodInNamespace(c *gin.Context) {
 		return
 	}
 
+	var client *kubernetes.Clientset
+	var success bool
+	if client, success = CreateKubeClientAndHandleError(c, req.KubeUrl); !success {
+		return
+	}
+	//===LAB LOGIC STARTS HERE===
+
+	if !EnsureNamespaceExists(c, client, utils.KubeNameSpacefromSRN(req.SRN), CURRENT_STEP, &req) {
+		return
+	}
+
 	podName := "nginx-pod-" + req.SRN
 
-	success, err := utils.DoesPodExistInNamespace(c, utils.KubeNameSpacefromSRN(req.SRN), podName, req.KubeUrl)
+	success, err := utils.DoesPodExistInNamespace(c, client, utils.KubeNameSpacefromSRN(req.SRN), podName)
 	if err != nil {
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err.Error(), "")
 		c.JSON(http.StatusInternalServerError, gin.H{
@@ -37,6 +49,10 @@ func CheckStep2_createPodInNamespace(c *gin.Context) {
 			"status":  "CHECKFAILED",
 			"message": err_message,
 		})
+		return
+	}
+
+	if !utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, true, "", "") {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{

@@ -2,6 +2,7 @@ package lab7
 
 import (
 	"github.com/gin-gonic/gin"
+	"k8s.io/client-go/kubernetes"
 	"marauders_map/utils"
 	"net/http"
 )
@@ -18,26 +19,20 @@ func CheckStep1_createNamespace(c *gin.Context) {
 		return
 	}
 
-	success, err := utils.DoesNamespaceExist(c, utils.KubeNameSpacefromSRN(req.SRN), req.KubeUrl)
-	if err != nil {
-		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err.Error(), "")
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"status":  "CHECKFAILED",
-			"message": err.Error(),
-		})
+	var client *kubernetes.Clientset
+	var success bool
+	if client, success = CreateKubeClientAndHandleError(c, req.KubeUrl); !success {
 		return
 	}
-	if !success {
-		err_message := "Namespace does not exist"
-		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
-		c.JSON(http.StatusOK, gin.H{
-			"status":  "CHECKFAILED",
-			"message": err_message,
-		})
+	//===LAB LOGIC STARTS HERE===
+
+	if !EnsureNamespaceExists(c, client, utils.KubeNameSpacefromSRN(req.SRN), CURRENT_STEP, &req) {
 		return
 	}
 
-	utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, true, "", "")
+	if !utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, true, "", "") {
+		return
+	}
 	c.JSON(http.StatusOK, gin.H{
 		"status":    "Success!",
 		"next_step": CURRENT_STEP + 1,

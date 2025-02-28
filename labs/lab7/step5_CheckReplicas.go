@@ -2,10 +2,11 @@ package lab7
 
 import (
 	"fmt"
+	"github.com/gin-gonic/gin"
+	v1 "k8s.io/api/apps/v1"
+	"k8s.io/client-go/kubernetes"
 	"marauders_map/utils"
 	"net/http"
-
-	"github.com/gin-gonic/gin"
 )
 
 func CheckStep5_CheckReplicas(c *gin.Context) {
@@ -19,10 +20,26 @@ func CheckStep5_CheckReplicas(c *gin.Context) {
 	if !utils.CheckStepNotCompleted(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
 		return
 	}
-	// podname contains the srn prefix and followed by "-" and other characters so we have to get the count of number of pods with the srn prefix
-	podName := req.SRN
 
-	success, err := utils.DoReplicasExist(c, utils.KubeNameSpacefromSRN(req.SRN), podName, req.KubeUrl)
+	var client *kubernetes.Clientset
+	var success bool
+	if client, success = CreateKubeClientAndHandleError(c, req.KubeUrl); !success {
+		return
+	}
+	//===LAB LOGIC STARTS HERE===
+
+	namespace := utils.KubeNameSpacefromSRN(req.SRN)
+	if !EnsureNamespaceExists(c, client, namespace, CURRENT_STEP, &req) {
+		return
+	}
+
+	deploymentName := req.SRN
+	var deployment *v1.Deployment
+	if deployment, success = GetDeploymentAndHandleErrors(c, client, deploymentName, namespace, CURRENT_STEP, &req); !success {
+		return
+	}
+
+	podList, err := utils.GetPodsFromDeployment(c, client, deployment)
 	if err != nil {
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err.Error(), "")
 		c.JSON(http.StatusInternalServerError, gin.H{
@@ -31,13 +48,36 @@ func CheckStep5_CheckReplicas(c *gin.Context) {
 		})
 		return
 	}
-	if !success {
-		err_message := fmt.Sprintf("Pod %s does not seem to have 3 replicas", podName)
+
+	totalPods := len(podList.Items)
+	runningPods := 0
+	for _, pod := range podList.Items {
+		if pod.Status.Phase == "Running" {
+			runningPods++
+		}
+	}
+
+	if totalPods != 3 {
+		err_message := fmt.Sprintf("Deployment %s has only %d pods not 3", deploymentName, totalPods)
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
 		c.JSON(http.StatusOK, gin.H{
 			"status":  "CHECKFAILED",
 			"message": err_message,
 		})
+		return
+	}
+
+	if runningPods != 3 {
+		err_message := fmt.Sprintf("Deployment %s has 3 pods but only %d of them are running. Please wait for your replicas to achieve RUNNING state. If they are not becomming ready debug the pods using the methos we have taught in lab", deploymentName, runningPods)
+		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
+		c.JSON(http.StatusOK, gin.H{
+			"status":  "CHECKFAILED",
+			"message": err_message,
+		})
+		return
+	}
+
+	if !utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, true, "", "") {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{

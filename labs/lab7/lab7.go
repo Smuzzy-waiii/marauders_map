@@ -21,23 +21,25 @@ var step_messages = map[int]string{
 	2: "Create a pod named nginx-pod-<SRN> in the namespace <SRN>",
 	3: "Delete the pod just created",
 	4: "Create a deployment named <SRN> in the namespace <SRN>",
-	5: "Check for 3 Replicas of the pod named <SRN>",
-	6: "Check the revision number of the deployment named <SRN>",
+	5: "Scale Deployment <SRN> to 3 replicas",
+	6: "Change <SRN> Deployment image to nginx=1.16 ; Wait for Rolling Update to finish",
+	7: "Undo the Rolling Update you just did",
 }
 
-const FINAL_STEP_NUMBER = 6
+const FINAL_STEP_NUMBER = 7
 
 func Lab7Init(rg *gin.RouterGroup) {
 	rg.GET("/tunnels", GetTunnels)
 	rg.POST("/start", Start)
-	println("Lab 7 Initiated\n")
+
 	rg.POST("/step/0/check", CheckStep0_TestStep)
 	rg.POST("/step/1/check", CheckStep1_createNamespace)
 	rg.POST("/step/2/check", CheckStep2_createPodInNamespace)
 	rg.POST("/step/3/check", CheckStep3_deletePodInNamespace)
 	rg.POST("/step/4/check", CheckStep4_CreateDeployments)
 	rg.POST("/step/5/check", CheckStep5_CheckReplicas)
-	rg.POST("step/6/check", CheckStep6_checkRevisionNum)
+	rg.POST("/step/6/check", CheckStep6_checkRollingUpdateDone)
+	rg.POST("/step/7/check", CheckStep7_checkUndoDeploymentDone)
 
 }
 
