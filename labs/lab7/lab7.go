@@ -27,7 +27,7 @@ var step_messages = map[int]string{
 	8:  "Delete Deployment <SRN>",
 	9:  "Created Deployment from YAML file named nginx-deployment-<SRN>",
 	10: "Delete a pod in the <SRN> Deployment",
-	11: "Created Service from YAML file named nginx-service-<SRN>",
+	11: "Create a Service from YAML file named nginx-service-<SRN>",
 	12: "Port Forward the service you just created to localhost:8080 Make sure kubectl port-forward command is running when you check this step",
 	13: "Delete Deployment from YAML file named nginx-deployment-<SRN>",
 	14: "Delete Service from YAML file named nginx-service-<SRN>",
