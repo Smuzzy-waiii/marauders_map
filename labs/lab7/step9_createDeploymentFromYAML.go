@@ -7,11 +7,10 @@ import (
 	"k8s.io/client-go/kubernetes"
 	"marauders_map/utils"
 	"net/http"
-	"time"
 )
 
-func CheckStep8_checkDeletePod(c *gin.Context) {
-	const CURRENT_STEP = 8
+func CheckStep9_createDeploymentFromYAML(c *gin.Context) {
+	const CURRENT_STEP = 9
 
 	req := ReqBody{}
 	if !utils.BindMiddleware(c, &req) {
@@ -34,7 +33,7 @@ func CheckStep8_checkDeletePod(c *gin.Context) {
 		return
 	}
 
-	deploymentName := req.SRN
+	deploymentName := "nginx-deployment-" + req.SRN
 	var deployment *v1.Deployment
 	if deployment, success = GetDeploymentAndHandleErrors(c, client, deploymentName, namespace, CURRENT_STEP, &req); !success {
 		return
@@ -52,16 +51,14 @@ func CheckStep8_checkDeletePod(c *gin.Context) {
 
 	totalPods := len(podList.Items)
 	runningPods := 0
-	runningPodCreationTimes := []time.Time{}
 	for _, pod := range podList.Items {
 		if pod.Status.Phase == "Running" {
 			runningPods++
-			runningPodCreationTimes = append(runningPodCreationTimes, pod.GetCreationTimestamp().Time)
 		}
 	}
 
-	if totalPods != 3 {
-		err_message := fmt.Sprintf("Deployment %s has only %d pods not 3", deploymentName, totalPods)
+	if totalPods != 2 {
+		err_message := fmt.Sprintf("Deployment %s has %d pods not 2", deploymentName, deployment.Status.Replicas)
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
 		c.JSON(http.StatusOK, gin.H{
 			"status":  "CHECKFAILED",
@@ -70,27 +67,8 @@ func CheckStep8_checkDeletePod(c *gin.Context) {
 		return
 	}
 
-	if runningPods != 3 {
-		err_message := fmt.Sprintf("Deployment %s has 3 pods but only %d of them are running. Please wait for your replicas to achieve RUNNING state. If they are not becomming ready debug the pods using the methos we have taught in lab", deploymentName, runningPods)
-		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
-		c.JSON(http.StatusOK, gin.H{
-			"status":  "CHECKFAILED",
-			"message": err_message,
-		})
-		return
-	}
-
-	newPodExists := false
-	for _, i_time := range runningPodCreationTimes {
-		for _, j_time := range runningPodCreationTimes {
-			if j_time.Sub(i_time).Seconds() > 60 {
-				newPodExists = true
-			}
-		}
-	}
-
-	if !newPodExists {
-		err_message := "Cannot find a newly created pod. Make sure to delete the pod atleast 120 seconds after the old ones are created."
+	if runningPods != 2 {
+		err_message := fmt.Sprintf("Deployment %s has 2 pods but only %d are running. Please wait for your pods to achieve RUNNING state. If they are not achiveing running state debug the pod using the methods we have taught in lab", deploymentName, runningPods)
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
 		c.JSON(http.StatusOK, gin.H{
 			"status":  "CHECKFAILED",
@@ -102,15 +80,10 @@ func CheckStep8_checkDeletePod(c *gin.Context) {
 	if !utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, true, "", "") {
 		return
 	}
-	// c.JSON(http.StatusOK, gin.H{
-	// 	"status":    "Success!",
-	// 	"next_step": CURRENT_STEP + 1,
-	// 	"message":   step_messages[CURRENT_STEP+1],
-	// })
 	c.JSON(http.StatusOK, gin.H{
 		"status":    "Success!",
-		"next_step": -1,
-		"message":   "Lab Finished!",
+		"next_step": CURRENT_STEP + 1,
+		"message":   step_messages[CURRENT_STEP+1],
 	})
 	return
 }

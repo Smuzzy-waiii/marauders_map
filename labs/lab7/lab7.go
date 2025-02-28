@@ -16,18 +16,20 @@ type ReqBody struct {
 }
 
 var step_messages = map[int]string{
-	0: "Hit Enter to Test everything is working",
-	1: "Create the namespace called <SRN>",
-	2: "Create a pod named nginx-pod-<SRN> in the namespace <SRN>",
-	3: "Delete the pod just created",
-	4: "Create a deployment named <SRN> in the namespace <SRN>",
-	5: "Scale Deployment <SRN> to 3 replicas",
-	6: "Change <SRN> Deployment image to nginx=1.16 ; Wait for Rolling Update to finish",
-	7: "Undo the Rolling Update you just did",
-	8: "Delete a pod in the <SRN> Deployment",
+	0:  "Hit Enter to Test everything is working",
+	1:  "Create the namespace called <SRN>",
+	2:  "Create a pod named nginx-pod-<SRN> in the namespace <SRN>",
+	3:  "Delete the pod just created",
+	4:  "Create a deployment named <SRN> in the namespace <SRN>",
+	5:  "Scale Deployment <SRN> to 3 replicas",
+	6:  "Change <SRN> Deployment image to nginx=1.16 ; Wait for Rolling Update to finish",
+	7:  "Undo the Rolling Update you just did",
+	8:  "Delete Deployment <SRN>",
+	9:  "Created Deployment from YAML file named nginx-deployment-<SRN>",
+	10: "Delete a pod in the <SRN> Deployment",
 }
 
-const FINAL_STEP_NUMBER = 8
+const FINAL_STEP_NUMBER = 10
 
 func Lab7Init(rg *gin.RouterGroup) {
 	rg.GET("/tunnels", GetTunnels)
@@ -41,7 +43,9 @@ func Lab7Init(rg *gin.RouterGroup) {
 	rg.POST("/step/5/check", CheckStep5_CheckReplicas)
 	rg.POST("/step/6/check", CheckStep6_checkRollingUpdateDone)
 	rg.POST("/step/7/check", CheckStep7_checkUndoDeploymentDone)
-	rg.POST("/step/8/check", CheckStep8_checkDeletePod)
+	rg.POST("/step/8/check", CheckStep8_checkDeleteDeployment)
+	rg.POST("/step/9/check", CheckStep9_createDeploymentFromYAML)
+	rg.POST("/step/10/check", CheckStep10_checkDeletePod)
 }
 
 func GetTunnels(c *gin.Context) {
