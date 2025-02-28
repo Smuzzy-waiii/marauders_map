@@ -16,7 +16,7 @@ func main() {
 	}
 
 	// Start the Web Server
-	r := gin.New()
+	r := gin.Default()
 
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{
