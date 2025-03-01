@@ -12,8 +12,8 @@ import requests
 import sys
 
 
-# BASE_URL = "http://localhost:8080"
-BASE_URL = "http://maraudersmap.smuz.me:8080"
+# BASE_URL = "http://localhost:7676"
+BASE_URL = "https://maraudersmap.smuz.me"
 BORE_BASE_URL = "bore.smuz.me"
 
 print("Welcome to Marauders!\n")
