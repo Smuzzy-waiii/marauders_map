@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"marauders_map/api"
 	"marauders_map/labs/lab6"
@@ -18,6 +19,11 @@ func main() {
 
 	// Start the Web Server
 	r := gin.Default()
+	config := cors.DefaultConfig()
+	//config.AllowOrigins = []string{"http://google.com"}
+	// config.AllowOrigins = []string{"http://google.com", "http://facebook.com"}
+	config.AllowAllOrigins = true
+	r.Use(cors.New(config))
 
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{
