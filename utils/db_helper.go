@@ -85,3 +85,7 @@ func GetUserProgressForLab(c *gin.Context, lab int64, srn string) (int64, bool) 
 
 	return progress, true
 }
+
+func GetSubmissionsForLab(c *gin.Context, lab int64, id int64) ([]db.Submit, error) {
+	return q.GetSubmissionsForLab(c, db.GetSubmissionsForLabParams{Lab: lab, ID: id})
+}
