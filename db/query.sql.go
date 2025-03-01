@@ -38,6 +38,48 @@ func (q *Queries) AddSubmitAttempt(ctx context.Context, arg AddSubmitAttemptPara
 	return err
 }
 
+const getSubmissionsForLab = `-- name: GetSubmissionsForLab :many
+SELECT id, lab, step, srn, is_correct, timestamp, macaddress, message from submits
+    WHERE lab = ? AND id > ?
+`
+
+type GetSubmissionsForLabParams struct {
+	Lab int64
+	ID  int64
+}
+
+func (q *Queries) GetSubmissionsForLab(ctx context.Context, arg GetSubmissionsForLabParams) ([]Submit, error) {
+	rows, err := q.db.QueryContext(ctx, getSubmissionsForLab, arg.Lab, arg.ID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Submit
+	for rows.Next() {
+		var i Submit
+		if err := rows.Scan(
+			&i.ID,
+			&i.Lab,
+			&i.Step,
+			&i.Srn,
+			&i.IsCorrect,
+			&i.Timestamp,
+			&i.Macaddress,
+			&i.Message,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getUserProgressForLab = `-- name: GetUserProgressForLab :one
 SELECT step from submits
     WHERE lab = ? AND srn = ? AND is_correct = 1

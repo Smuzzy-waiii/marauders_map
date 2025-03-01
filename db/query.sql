@@ -8,3 +8,7 @@ VALUES
 SELECT step from submits
     WHERE lab = ? AND srn = ? AND is_correct = 1
 ORDER BY step DESC LIMIT 1;
+
+-- name: GetSubmissionsForLab :many
+SELECT * from submits
+    WHERE lab = ? AND id > ?;

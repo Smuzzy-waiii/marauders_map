@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"github.com/gin-gonic/gin"
+	"marauders_map/api"
 	"marauders_map/labs/lab6"
 	"marauders_map/labs/lab7"
 	"marauders_map/utils"
@@ -23,6 +24,9 @@ func main() {
 			"status": "alive!",
 		})
 	})
+
+	// frontend data server
+	r.GET("/api/submissions", api.GetSubmissionsForLab)
 
 	// Lab 6 - Running Microservices using Docker
 	lab6_rg := r.Group("/lab/6")
