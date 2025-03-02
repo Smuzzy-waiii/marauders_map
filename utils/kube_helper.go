@@ -93,6 +93,14 @@ func GetDeploymentInNamespace(c *gin.Context, client *kubernetes.Clientset, ns s
 	return deployment, nil
 }
 
+func GetPodInNamespace(c *gin.Context, client *kubernetes.Clientset, ns string, podName string) (*corev1.Pod, error) {
+	pod, err := client.CoreV1().Pods(ns).Get(c, podName, metav1.GetOptions{})
+	if err != nil {
+		return nil, err
+	}
+	return pod, nil
+}
+
 func GetServiceInNamespace(c *gin.Context, client *kubernetes.Clientset, namespace string, serviceName string) (*corev1.Service, error) {
 	service, err := client.CoreV1().Services(namespace).Get(c, serviceName, metav1.GetOptions{})
 	if err != nil {

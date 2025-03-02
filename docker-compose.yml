@@ -7,3 +7,5 @@ services:
       - 8080:8080
     volumes:
       - ./db.db:/marauders_map/db.db
+      - ./db.db-shm:/marauders_map/db.db-shm
+      - ./db.db-wal:/marauders_map/db.db-wal

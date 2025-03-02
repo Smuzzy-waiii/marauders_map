@@ -3,6 +3,7 @@ package lab7
 import (
 	"fmt"
 	"github.com/gin-gonic/gin"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/client-go/kubernetes"
 	"marauders_map/utils"
 	"net/http"
@@ -27,23 +28,19 @@ func CheckStep2_createPodInNamespace(c *gin.Context) {
 	}
 	//===LAB LOGIC STARTS HERE===
 
-	if !EnsureNamespaceExists(c, client, utils.KubeNameSpacefromSRN(req.SRN), CURRENT_STEP, &req) {
+	namespace := utils.KubeNameSpacefromSRN(req.SRN)
+	if !EnsureNamespaceExists(c, client, namespace, CURRENT_STEP, &req) {
 		return
 	}
 
 	podName := "nginx-pod-" + req.SRN
-
-	success, err := utils.DoesPodExistInNamespace(c, client, utils.KubeNameSpacefromSRN(req.SRN), podName)
-	if err != nil {
-		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err.Error(), "")
-		c.JSON(http.StatusInternalServerError, gin.H{
-			"status":  "CHECKFAILED",
-			"message": err.Error(),
-		})
+	var pod *corev1.Pod
+	if pod, success = GetPodAndHandleErrors(c, client, podName, namespace, CURRENT_STEP, &req); !success {
 		return
 	}
-	if !success {
-		err_message := fmt.Sprintf("Pod %s does not exist in namespace %s", podName, utils.KubeNameSpacefromSRN(req.SRN))
+
+	if pod.Status.Phase != corev1.PodRunning {
+		err_message := fmt.Sprintf("Pod %s exists in namespace %s but it is not RUNNING. If you have just created the pod please wait. If pod is not achieving RUNNING state, debug it using kubectl describe and kubectl logs as shown in the lab document", podName, namespace)
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
 		c.JSON(http.StatusOK, gin.H{
 			"status":  "CHECKFAILED",
