@@ -68,7 +68,7 @@ func CheckStep5_CheckReplicas(c *gin.Context) {
 	}
 
 	if runningPods != 3 {
-		err_message := fmt.Sprintf("Deployment %s has 3 pods but only %d of them are running. Please wait for your replicas to achieve RUNNING state. If they are not becomming ready debug the pods using the methos we have taught in lab", deploymentName, runningPods)
+		err_message := fmt.Sprintf("Deployment %s has 3 pods but only %d of them are running. Please wait for your replicas to achieve RUNNING state. If they are not becomming RUNNING debug the pods using the methos we have taught in lab", deploymentName, runningPods)
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
 		c.JSON(http.StatusOK, gin.H{
 			"status":  "CHECKFAILED",
