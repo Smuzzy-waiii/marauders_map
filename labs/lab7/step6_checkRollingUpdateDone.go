@@ -123,7 +123,7 @@ func CheckStep6_checkRollingUpdateDone(c *gin.Context) {
 		return
 	}
 
-	if !utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, true, "", "") {
+	if !utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, "", "") {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{
