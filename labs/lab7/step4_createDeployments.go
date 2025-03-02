@@ -45,8 +45,8 @@ func CheckStep4_CreateDeployments(c *gin.Context) {
 	if err != nil {
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err.Error(), "")
 		c.JSON(http.StatusInternalServerError, gin.H{
-			"status":  "CHECKFAILED",
-			"message": err.Error(),
+			"status":  "CHECKFAILED-CONNECT",
+			"message": fmt.Sprintf("Failed to connect to Kubernetes, Is you minikube running? error: %s", err.Error()),
 		})
 		return
 	}
