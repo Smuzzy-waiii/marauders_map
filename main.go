@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
+	"github.com/penglongli/gin-metrics/ginmetrics"
 	"marauders_map/api"
 	"marauders_map/labs/lab6"
 	"marauders_map/labs/lab7"
@@ -19,6 +20,13 @@ func main() {
 
 	// Start the Web Server
 	r := gin.Default()
+
+	// get global Monitor object
+	m := ginmetrics.GetMonitor()
+	// +optional set metric path, default /debug/metrics
+	m.SetMetricPath("/metrics")
+	m.Use(r)
+
 	config := cors.DefaultConfig()
 	//config.AllowOrigins = []string{"http://google.com"}
 	// config.AllowOrigins = []string{"http://google.com", "http://facebook.com"}
