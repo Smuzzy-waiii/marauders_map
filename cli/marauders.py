@@ -12,7 +12,7 @@ import requests
 import sys
 
 
-# BASE_URL = "http://localhost:7676"
+# BASE_URL = "http://localhost:8080"
 BASE_URL = "https://maraudersmap.smuz.me"
 BORE_BASE_URL = "bore.smuz.me"
 
@@ -131,6 +131,11 @@ while next_step!=-1:
     if next_step_resp.status_code != 200:
         print(f"Something went wrong checking step {next_step}. Please contact a TA!")
         print(f"Status Code: {next_step_resp.status_code}, Response Body: {str(next_step_resp.content)}")
+
+        if "connect:" in str(next_step_resp.content) or "read tcp" in str(next_step_resp.content):
+            print("\nThere seems to be a problem connecting to Kubernetes, Are you sure you minikube is running?")
+
+        print("This might be a spurious error so try restarting the marauders.py script. Do not worry, your progress will have been saved and the script will resume from the pending step")
         graceful_shutdown(processes)
         sys.exit()
 
@@ -152,6 +157,8 @@ while next_step!=-1:
         next_step = next_step_resp_json["next_step"]
     else:
         print(f"Something went wrong parsing check response for Step {next_step}. Please contact a TA!")
+        print(f"Status Received: {status}")
+
         sys.exit()
     print()
 
