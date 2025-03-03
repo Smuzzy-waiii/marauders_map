@@ -35,7 +35,7 @@ jobs:
       # Step 5: Build and push the Docker image
       - name: Build and Push Docker Image
         run: |
-          IMAGE_TAG=ghcr.io/${{ github.repository }}/marauders-map:${{ env.TAG }}
+          IMAGE_TAG=ghcr.io/${{ github.repository | tr '[:upper:]' '[:lower:]' }}/marauders-map:${{ env.TAG }}
           docker build -t $IMAGE_TAG .
           docker push $IMAGE_TAG
 
