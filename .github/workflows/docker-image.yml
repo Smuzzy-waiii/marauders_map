@@ -3,11 +3,10 @@ name: Build and Push Docker Image to GHCR
 on:
   push:
     branches:
-      - prod  # Trigger this workflow only on pushes to the 'prod' branch
+      - prod  
     paths:
-      - '**/*.go'  # Trigger the workflow on Go code changes
-      - '!docker-compose.yml'  # Exclude docker-compose.yml changes to avoid infinite loop
-
+      - '**/*.go' 
+      - '!docker-compose.yml' 
 jobs:
   build:
     runs-on: ubuntu-latest  # The environment in which the job will run
@@ -43,7 +42,7 @@ jobs:
       # Step 6: Update docker-compose.yml with the new image tag
       - name: Update docker-compose.yml with new image tag
         run: |
-          sed -i 's|image: ghcr.io/${{ github.repository }}/marauders-map:.*|image: ghcr.io/${{ github.repository }}/marauders-map:${{ env.TAG }}|' docker-compose.yml
+          sed -i 's|image: ghcr.io/${{ github.repository | tr '[:upper:]' '[:lower:]' }}/marauders-map:.*|image: ghcr.io/${{ github.repository }}/marauders-map:${{ env.TAG }}|' docker-compose.yml
           git config --global user.name "GitHub Actions"
           git config --global user.email "actions@github.com"
           git add docker-compose.yml
