@@ -19,7 +19,7 @@ func CheckStep2_RunMySQLImage(c *gin.Context) {
 		return
 	}
 
-	if !utils.CheckStepNotCompleted(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
+	if !utils.CheckRightStepBasedOnProgress(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
 		return
 	}
 

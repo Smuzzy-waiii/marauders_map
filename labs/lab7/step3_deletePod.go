@@ -16,7 +16,7 @@ func CheckStep3_deletePodInNamespace(c *gin.Context) {
 		return
 	}
 
-	if !utils.CheckStepNotCompleted(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
+	if !utils.CheckRightStepBasedOnProgress(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
 		return
 	}
 
@@ -26,7 +26,7 @@ func CheckStep3_deletePodInNamespace(c *gin.Context) {
 		return
 	}
 	//===LAB LOGIC STARTS HERE===
-	
+
 	namespace := utils.KubeNameSpacefromSRN(req.SRN)
 	if !EnsureNamespaceExists(c, client, namespace, CURRENT_STEP, &req) {
 		return
