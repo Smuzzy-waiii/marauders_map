@@ -1,0 +1,48 @@
+name: CC lab
+
+on:
+  push:
+    branches: 
+      - prod
+    paths:
+      - '**/*.go'
+      - '!docker-compose.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Docker build
+      uses: docker/setup-buildx-action@v2
+      
+    - name: Log in to GHCR
+      uses: docker/login-action@v2
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    - name: Generate Unique Tag
+      id: timestamp
+      run: echo "::set-output name=tag::$(date +'%Y%m%d%H%M%S')"
+
+    
+    - name: Build and Push Docker Image
+      run: |
+          IMAGE_TAG=ghcr.io/${{ github.repository }}/marauders-map:${{ steps.timestamp.outputs.tag }}
+          docker build -t $IMAGE_TAG .
+          docker push $IMAGE_TAG
+
+  
+    - name: Update docker-compose.yml
+      run: |
+          sed -i 's|image: ghcr.io/${{ github.repository }}/marauders-map:.*|image: ghcr.io/${{ github.repository }}/marauders-map:${{ steps.timestamp.outputs.tag }}|' docker-compose.yml
+          git config --global user.name "GitHub Actions"
+          git config --global user.email "actions@github.com"
+          git add docker-compose.yml
+          git commit -m "Update docker-compose.yml with new image tag: ${{ steps.timestamp.outputs.tag }}"
+          git push origin prod
+      if: github.event.head_commit.message != 'Update docker-compose.yml with new image tag'  # Prevent infinite loop
