@@ -70,7 +70,7 @@ func CheckStep6_checkRollingUpdateDone(c *gin.Context) {
 				newRunningPods++
 			}
 			newPods++
-		} else if pod.Spec.Containers[0].Image == "nginx" {
+		} else if pod.Spec.Containers[0].Image == "nginx" || pod.Spec.Containers[0].Image == "nginx:latest" {
 			oldPods++
 		} else {
 			msg := fmt.Sprintf("Pod %s has neither nginx or nginx:1.16 as its image", pod.Name)

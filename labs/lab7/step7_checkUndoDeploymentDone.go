@@ -64,7 +64,7 @@ func CheckStep7_checkUndoDeploymentDone(c *gin.Context) {
 			return
 		}
 
-		if pod.Spec.Containers[0].Image == "nginx" {
+		if pod.Spec.Containers[0].Image == "nginx" || pod.Spec.Containers[0].Image == "nginx:latest" {
 			if pod.Status.Phase == "Running" {
 				newRunningPods++
 			}
