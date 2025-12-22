@@ -17,7 +17,7 @@ func BindMiddleware(c *gin.Context, obj interface{}) bool {
 	return true
 }
 
-func CheckStepNotCompleted(c *gin.Context, lab_num int64, step_num int64, srn string) bool {
+func CheckRightStepBasedOnProgress(c *gin.Context, lab_num int64, step_num int64, srn string) bool {
 	var last_completed_step int64
 	var success bool
 	if last_completed_step, success = GetUserProgressForLab(c, lab_num, srn); !success {
@@ -25,9 +25,9 @@ func CheckStepNotCompleted(c *gin.Context, lab_num int64, step_num int64, srn st
 		return false
 	}
 
-	if last_completed_step >= step_num {
+	if last_completed_step+1 != step_num {
 		c.JSON(http.StatusBadRequest, gin.H{
-			"message": "Step already completed",
+			"message": "Incorrect Step called Based on Progress. Try calling /start to find correct step",
 		})
 		return false
 	}

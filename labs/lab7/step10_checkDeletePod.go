@@ -18,7 +18,7 @@ func CheckStep10_checkDeletePod(c *gin.Context) {
 		return
 	}
 
-	if !utils.CheckStepNotCompleted(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
+	if !utils.CheckRightStepBasedOnProgress(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
 		return
 	}
 

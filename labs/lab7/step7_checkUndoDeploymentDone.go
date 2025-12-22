@@ -17,7 +17,7 @@ func CheckStep7_checkUndoDeploymentDone(c *gin.Context) {
 		return
 	}
 
-	if !utils.CheckStepNotCompleted(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
+	if !utils.CheckRightStepBasedOnProgress(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
 		return
 	}
 
@@ -64,7 +64,7 @@ func CheckStep7_checkUndoDeploymentDone(c *gin.Context) {
 			return
 		}
 
-		if pod.Spec.Containers[0].Image == "nginx" {
+		if pod.Spec.Containers[0].Image == "nginx" || pod.Spec.Containers[0].Image == "nginx:latest" {
 			if pod.Status.Phase == "Running" {
 				newRunningPods++
 			}

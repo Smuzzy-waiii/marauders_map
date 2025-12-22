@@ -17,7 +17,7 @@ func CheckStep9_createDeploymentFromYAML(c *gin.Context) {
 		return
 	}
 
-	if !utils.CheckStepNotCompleted(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
+	if !utils.CheckRightStepBasedOnProgress(c, LAB_NUMBER, CURRENT_STEP, req.SRN) {
 		return
 	}
 
@@ -58,7 +58,7 @@ func CheckStep9_createDeploymentFromYAML(c *gin.Context) {
 	}
 
 	if totalPods != 2 {
-		err_message := fmt.Sprintf("Deployment %s has %d pods not 2", deploymentName, deployment.Status.Replicas)
+		err_message := fmt.Sprintf("Deployment %s has %d pods not 2", deploymentName, totalPods)
 		utils.CreateSubmitAttempt(c, LAB_NUMBER, CURRENT_STEP, req.SRN, false, err_message, "")
 		c.JSON(http.StatusOK, gin.H{
 			"status":  "CHECKFAILED",
